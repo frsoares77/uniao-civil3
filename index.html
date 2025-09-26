@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Convite Vanessa & Ítalo</title>
+<style>
+  :root{
+    --bg-bege: #d2b48c;
+    --marrom-escuro: #8b4513;
+    --marrom-claro: #f5deb3;
+    --marrom-meio: #a9744b;
+  }
+
+  /* Reset simples */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-bege);
+    font-family: "Georgia", serif;
+    overflow: hidden; /* esconde corações que saem da área */
+    perspective: 1000px;
+  }
+
+  /* wrapper para posicionar tudo */
+  .wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+  }
+
+  /* ---------- CORAÇÕES ANIMADOS NO FUNDO ---------- */
+  .hearts {
+    position: absolute;
+    inset: 0;
+    pointer-events: none; /* não atrapalha clique no cubo */
+    overflow: visible;
+  }
+
+  .heart {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    transform: translateY(100vh) rotate(0deg) scale(1);
+    opacity: 0.95;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+  }
+
+  /* forma do coração com pseudo-elementos */
+  .heart::before,
+  .heart::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 22px;
+    border-radius: 14px 14px 0 0;
+    top: 0;
+    left: 7px;
+    transform-origin: center bottom;
+  }
+  .heart::before { left: 0; transform: rotate(-45deg); }
+  .heart::after  { left: 14px; transform: rotate(45deg); }
+
+  /* dois tons - alternar via classe */
+  .heart.b1::before,
+  .heart.b1::after { background: var(--marrom-escuro); }
+  .heart.b2::before,
+  .heart.b2::after { background: var(--marrom-meio); }
+
+  /* sizes variations */
+  .s1 { width:22px; height:22px; }
+  .s2 { width:28px; height:28px; }
+  .s3 { width:36px; height:36px; }
+
+  /* cada coração terá sua animação personalizada via inline style (delay, left, duration) */
+  @keyframes floatUp {
+    0%   { transform: translateY(120vh) translateX(0) rotate(0deg) scale(0.9); opacity: 0; }
+    8%   { opacity: 0.85; }
+    50%  { transform: translateY(40vh) translateX(var(--x, 0px)) rotate(var(--rot,0deg)) scale(1); opacity: 1; }
+    100% { transform: translateY(-20vh) translateX(calc(var(--x,0px) * -1)) rotate(calc(var(--rot,0deg) + 45deg)) scale(0.95); opacity: 0; }
+  }
+
+  /* animação infinita */
+  .heart {
+    animation-name: floatUp;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  /* ---------- CUBO & CONVITE ---------- */
+  .scene {
+    width: 200px;
+    height: 200px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(-20deg) rotateY(20deg);
+    cursor: pointer;
+    transition: transform 1s ease, opacity 0.6s ease;
+    z-index: 40; /* acima dos corações */
+  }
+
+  .cube-face{
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, var(--marrom-escuro), var(--marrom-meio));
+    border: 2px solid #5a3310;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+    border-radius: 8px;
+  }
+
+  .front  { transform: rotateY(0deg) translateZ(100px); }
+  .back   { transform: rotateY(180deg) translateZ(100px); }
+  .right  { transform: rotateY(90deg) translateZ(100px); }
+  .left   { transform: rotateY(-90deg) translateZ(100px); }
+  .top    { transform: rotateX(90deg) translateZ(100px); }
+  .bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+  /* efeito sutil de rotação contínua */
+  @keyframes cubeRotate {
+    from { transform: rotateX(-20deg) rotateY(0deg); }
+    to   { transform: rotateX(-20deg) rotateY(360deg); }
+  }
+  .scene.auto-spin { animation: cubeRotate 12s linear infinite; }
+
+  .convite {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 86%;
+    max-width: 480px;
+    background: linear-gradient(180deg, var(--marrom-escuro), #742f08);
+    color: #fff;
+    text-align: center;
+    padding: 42px 22px;
+    border-radius: 16px;
+    transition: transform 0.8s ease, opacity 0.6s ease;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    z-index: 60;
+  }
+
+  .convite h1 {
+    margin-bottom: 10px;
+    font-size: 2.2rem;
+    color: var(--marrom-claro);
+    letter-spacing: 1px;
+  }
+  .convite p { font-size: 1.05rem; margin: 8px 0; color: #fff; }
+
+  .rsvp-button {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 12px 26px;
+    background: var(--marrom-claro);
+    color: var(--marrom-escuro);
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: transform .18s ease, background .2s ease;
+  }
+  .rsvp-button:active { transform: translateY(2px); }
+
+  /* quando aberto */
+  .open .scene {
+    transform: rotateX(0deg) rotateY(0deg) scale(0.08);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .open .convite {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+
+  /* responsividade */
+  @media (max-width:520px){
+    .scene { width:140px; height:140px; }
+    .cube-face { width:140px; height:140px; }
+    .convite { padding: 28px 16px; border-radius:12px; }
+    .convite h1 { font-size:1.6rem; }
+  }
+
+  /* indicação pequena para clicar (somente visível antes de abrir) */
+  .hint {
+    position: absolute;
+    bottom: 6vh;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(0,0,0,0.6);
+    font-size: 0.95rem;
+    z-index: 45;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <!-- corações animados -->
+    <div class="hearts" aria-hidden="true" id="hearts">
+      <!-- vou gerar vários corações com posições e duração diferentes -->
+      <div class="heart b1 s2" style="left:8%; animation-duration:12s; animation-delay:0s; --x:30px; --rot:10deg;"></div>
+      <div class="heart b2 s1" style="left:22%; animation-duration:9s; animation-delay:1.3s; --x:-24px; --rot:-8deg;"></div>
+      <div class="heart b1 s3" style="left:36%; animation-duration:14s; animation-delay:0.6s; --x:45px; --rot:6deg;"></div>
+      <div class="heart b2 s2" style="left:50%; animation-duration:11s; animation-delay:2s; --x:-38px; --rot:12deg;"></div>
+      <div class="heart b1 s1" style="left:64%; animation-duration:10s; animation-delay:0.2s; --x:20px; --rot:-10deg;"></div>
+      <div class="heart b2 s2" style="left:78%; animation-duration:13s; animation-delay:1s; --x:-30px; --rot:8deg;"></div>
+      <div class="heart b1 s1" style="left:88%; animation-duration:15s; animation-delay:0.9s; --x:40px; --rot:-6deg;"></div>
+      <div class="heart b2 s3" style="left:12%; animation-duration:16s; animation-delay:3s; --x:-50px; --rot:18deg;"></div>
+      <div class="heart b1 s2" style="left:42%; animation-duration:8s; animation-delay:2.8s; --x:22px; --rot:-12deg;"></div>
+      <div class="heart b2 s1" style="left:70%; animation-duration:12s; animation-delay:4s; --x:34px; --rot:16deg;"></div>
+    </div>
+
+    <!-- cubo central -->
+    <div class="scene auto-spin" id="cubo" title="Clique para abrir o convite">
+      <div class="cube-face front"></div>
+      <div class="cube-face back"></div>
+      <div class="cube-face right"></div>
+      <div class="cube-face left"></div>
+      <div class="cube-face top"></div>
+      <div class="cube-face bottom"></div>
+    </div>
+
+    <div class="hint" id="hint">Clique no cubo para abrir o convite</div>
+
+    <!-- convite (inicialmente escondido) -->
+    <div class="convite" id="convite" role="dialog" aria-labelledby="titulo-convite" aria-modal="false">
+      <h1 id="titulo-convite">Vanessa & Ítalo</h1>
+      <p>Estão muito felizes em convidar você para a celebração de nossa união civil!</p>
+      <p><strong>Data:</strong> 28 de outubro</p>
+      <p><strong>Horário:</strong> a partir das 17h</p>
+      <p><strong>Local:</strong> [Insira aqui o endereço completo]</p>
+      <a class="rsvp-button" id="rsvp" href="https://wa.me/5192150029" target="_blank" rel="noopener">Confirmar Presença</a>
+    </div>
+
+    <!-- áudio (trocar por arquivo/link real) -->
+    <audio id="musica" src="coracao.mp3" preload="auto"></audio>
+  </div>
+
+<script>
+  const body = document.body;
+  const wrap = document.getElementById('wrap');
+  const cubo = document.getElementById('cubo');
+  const musica = document.getElementById('musica');
+  const hint = document.getElementById('hint');
+
+  // clique no cubo: alterna convite
+  cubo.addEventListener('click', () => {
+    body.classList.toggle('open');
+    // esconder hint depois de abrir
+    if (body.classList.contains('open')) {
+      hint.style.opacity = '0';
+      try { musica.currentTime = 0; musica.play(); } catch(e){}
+    } else {
+      hint.style.opacity = '1';
+      musica.pause(); musica.currentTime = 0;
+    }
+  });
+
+  // acessibilidade: permitir Enter ou Space quando o cubo estiver focado
+  cubo.setAttribute('tabindex','0');
+  cubo.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cubo.click(); }
+  });
+
+  // opcional: pausa música quando aba é trocada (bom para UX)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      musica.pause();
+    } else {
+      if (body.classList.contains('open')) {
+        musica.play().catch(()=>{});
+      }
+    }
+  });
+</script>
+</body>
+</html>
